@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Asymptote of Ruin (Berard-Gemini Metric)</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #chart-container {
+            width: 95%;
+            height: 90vh;
+            max-width: 1200px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 1rem;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div id="chart-container"></div>
+
+    <script>
+        // Generate the y = 80/x curve data
+        const x_vals = [];
+        const y_vals = [];
+        for (let i = 1.5; i <= 20; i += 0.1) {
+            x_vals.push(i);
+            y_vals.push(80 / i);
+        }
+
+        // Generate the shaded area specifically between x=3 and x=9
+        const x_shaded = [];
+        const y_shaded = [];
+        for (let i = 3; i <= 9; i += 0.1) {
+            x_shaded.push(i);
+            y_shaded.push(80 / i);
+        }
+        // Close the polygon to the x-axis for the fill
+        x_shaded.push(9, 3);
+        y_shaded.push(0, 0);
+
+        const traceCurve = {
+            x: x_vals,
+            y: y_vals,
+            mode: 'lines',
+            name: 'y = 80/x',
+            line: { color: '#1d4ed8', width: 3 }, // Deep blue
+            hoverinfo: 'none'
+        };
+
+        const traceShaded = {
+            x: x_shaded,
+            y: y_shaded,
+            fill: 'toself',
+            fillcolor: 'rgba(220, 38, 38, 0.15)', // Light red danger zone
+            line: { width: 0 },
+            hoverinfo: 'none',
+            name: 'Critical Fragility Zone'
+        };
+
+        const traceUSA = {
+            x: [8.5],
+            y: [80 / 8.5],
+            mode: 'markers+text',
+            name: 'USA Current Position',
+            marker: { size: 14, color: 'black', symbol: 'x' },
+            text: ['<b>USA (x=8.5)</b>'],
+            textposition: 'top center',
+            textfont: { size: 16, color: 'black' },
+            hovertemplate: '<b>USA</b><br>x = 8.5<br>y = %{y:.2f}<extra></extra>'
+        };
+
+        const data = [traceShaded, traceCurve, traceUSA];
+
+        const layout = {
+            title: {
+                text: "<b>The Asymptote of Ruin: The Berard-Gemini Metric (y = 80/x)</b><br><sup>Tracking the 'Horseman' Arrival Zone</sup>",
+                font: { size: 22, color: '#0f172a' }
+            },
+            xaxis: {
+                title: { text: "x (Percentage of Population holding 80% of Wealth)", font: { size: 14, weight: 'bold' } },
+                range: [1, 20],
+                zeroline: true,
+                gridcolor: '#e2e8f0'
+            },
+            yaxis: {
+                title: { text: "y (Wealth Concentration Intensity)", font: { size: 14, weight: 'bold' } },
+                range: [0, 35],
+                zeroline: true,
+                gridcolor: '#e2e8f0'
+            },
+            showlegend: false,
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            margin: { t: 80, b: 60, l: 60, r: 40 },
+            
+            // Replicating your red boundary lines and vectors
+            shapes: [
+                { // Vertical red line at x=3
+                    type: 'line', x0: 3, x1: 3, y0: 0, y1: 80/3,
+                    line: { color: '#dc2626', width: 2, dash: 'dash' }
+                },
+                { // Vertical red line at x=9
+                    type: 'line', x0: 9, x1: 9, y0: 0, y1: 80/9,
+                    line: { color: '#dc2626', width: 2, dash: 'dash' }
+                }
+            ],
+            annotations: [
+                {
+                    x: 14.5,
+                    y: 28,
+                    xref: 'x', yref: 'y',
+                    text: 'The USA is currently at <b>x = 8.5</b> and moving<br>further into the shaded fragility zone.<br><br>We are already in the area where a<br>Scheidel Horseman can arrive.<br>And, we are moving the wrong way.',
+                    showarrow: false,
+                    font: { size: 16, color: '#334155' },
+                    align: 'left',
+                    bgcolor: 'rgba(255,255,255,0.9)',
+                    bordercolor: '#cbd5e1',
+                    borderwidth: 1,
+                    borderpad: 10
+                },
+                { // Momentum Arrow
+                    x: 6.5,
+                    y: 4,
+                    ax: 8.5,
+                    ay: 4,
+                    xref: 'x', yref: 'y',
+                    axref: 'x', ayref: 'y',
+                    text: '<b>Moving further<br>into ruin</b>',
+                    showarrow: true,
+                    arrowhead: 3,
+                    arrowsize: 1.5,
+                    arrowwidth: 3,
+                    arrowcolor: 'black',
+                    font: { size: 14, color: 'black' },
+                    align: 'center'
+                },
+                { // (3, 80/3) Label
+                    x: 3, y: 80/3, xref: 'x', yref: 'y',
+                    text: '(3, 26.6)', showarrow: true, arrowhead: 2, ax: -40, ay: 0,
+                    font: { size: 12 }
+                },
+                { // (9, 80/9) Label
+                    x: 9, y: 80/9, xref: 'x', yref: 'y',
+                    text: '(9, 8.8)', showarrow: true, arrowhead: 2, ax: 40, ay: 20,
+                    font: { size: 12 }
+                }
+            ]
+        };
+
+        const config = { responsive: true, displayModeBar: false };
+        Plotly.newPlot('chart-container', data, layout, config);
+    </script>
+</body>
+</html>
